@@ -32,7 +32,13 @@ def register(user:User):
     db.commit()
     db.close()
 
-    return {"message":"User registered successfully!", "user":user}
+    return {
+    "message": "User registered successfully!",
+    "user": {
+        "name": user.name,
+        "email": user.email
+    }
+}
 
 class LoginUser(BaseModel):
     email: str
