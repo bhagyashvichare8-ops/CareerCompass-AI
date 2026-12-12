@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { CareerContext} from "../context/CareerContext";
+import { apiFetch } from "../api";
 
 function Dashboard() {
   const {
@@ -24,17 +25,9 @@ const [studyPlanProgress, setStudyPlanProgress] = useState({
   useEffect(() => {
     const loadDashboard = async () => {
       try {
-        const response = await fetch(
-          "http://127.0.0.1:8000/dashboard"
-        );
+        const data = await apiFetch("/dashboard");
 
-        if (!response.ok) {
-          throw new Error("Failed to load dashboard.");
-        }
-
-        const data = await response.json();
-
-        setDashboard(data);
+setDashboard(data);
       } catch (err) {
         console.error("Dashboard Error:", err);
 

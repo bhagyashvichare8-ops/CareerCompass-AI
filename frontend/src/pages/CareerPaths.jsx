@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useContext, useState } from "react";
 import { CareerContext } from "../context/CareerContext";
-
+import { apiFetch } from "../api";
 import {
   Brain,
   Database,
@@ -110,25 +110,13 @@ function CareerPaths() {
     setCareer(career.title);
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/career/match",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            career: career.title,
-            skills: resumeSkills,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Career match request failed");
-      }
-
-      const data = await response.json();
+      const data = await apiFetch("/career/match", {
+  method: "POST",
+  body: JSON.stringify({
+    career: career.title,
+    skills: resumeSkills,
+  }),
+});
 
       console.log("Career Match:", data);
 
@@ -163,27 +151,13 @@ function CareerPaths() {
     try {
       const results = await Promise.all(
         careers.map(async (career) => {
-          const response = await fetch(
-            "http://127.0.0.1:8000/career/match",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                career: career.title,
-                skills: resumeSkills,
-              }),
-            }
-          );
-
-          if (!response.ok) {
-            throw new Error(
-              `Failed to check \`${career.title}\``
-            );
-          }
-
-          return await response.json();
+          return await apiFetch("/career/match", {
+  method: "POST",
+  body: JSON.stringify({
+    career: career.title,
+    skills: resumeSkills,
+  }),
+});
         })
       );
 

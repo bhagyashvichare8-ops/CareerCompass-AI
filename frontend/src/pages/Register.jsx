@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { apiFetch } from "../api";
 
 function Register() {
   const navigate = useNavigate();
@@ -18,43 +19,30 @@ function Register() {
     setSuccess("");
     setLoading(true);
 
-    try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/register",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            password,
-          }),
-        }
-      );
+ try {
+  await apiFetch("/register", {
+    method: "POST",
+    body: JSON.stringify({
+      name,
+      email,
+      password,
+    }),
+  });
 
-      const data = await response.json();
+  setSuccess(
+    "Registration successful! Redirecting to login..."
+  );
 
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Registration failed."
-        );
-      }
+  setTimeout(() => {
+    navigate("/login");
+  }, 1200);
 
-      setSuccess(
-        "Registration successful! Redirecting to login..."
-      );
-
-      setTimeout(() => {
-        navigate("/login");
-      }, 1200);
-    } catch (err) {
-      console.error("Registration Error:", err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+} catch (err) {
+  console.error("Registration Error:", err);
+  setError(err.message);
+} finally {
+  setLoading(false);
+}
   };
 
   return (

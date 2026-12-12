@@ -1,5 +1,6 @@
 import { useState, useContext, useEffect } from "react";
 import { CareerContext } from "../context/CareerContext";
+import { apiFetch } from "../api";
 
 function InterviewPrep() {
   const {
@@ -54,27 +55,13 @@ setInterviewCompleted(false);
 setInterviewScore(0);
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/interview/questions",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            role: career,
-            difficulty: difficulty,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          "Failed to generate interview questions."
-        );
-      }
-
-      const data = await response.json();
+     const data = await apiFetch("/interview/questions", {
+  method: "POST",
+  body: JSON.stringify({
+    role: career,
+    difficulty: difficulty,
+  }),
+});
 
       if (!Array.isArray(data.questions)) {
         throw new Error("Invalid response from server.");
@@ -114,27 +101,13 @@ setInterviewScore(0);
     }));
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/interview/evaluate",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            question: question,
-            answer: answer,
-          }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          "Failed to evaluate answer."
-        );
-      }
-
-      const data = await response.json();
+      const data = await apiFetch("/interview/evaluate", {
+  method: "POST",
+  body: JSON.stringify({
+    question: question,
+    answer: answer,
+  }),
+});
 
       setEvaluations((previousEvaluations) => ({
         ...previousEvaluations,

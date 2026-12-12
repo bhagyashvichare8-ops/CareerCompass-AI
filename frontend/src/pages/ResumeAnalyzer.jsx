@@ -6,6 +6,7 @@ import {
 
 import "react-circular-progressbar/dist/styles.css";
 import { CareerContext } from "../context/CareerContext";
+import { apiFetch } from "../api";
 
 function ResumeAnalyzer() {
   const { setResumeSkills, setCareerMatch, setResumeAnalyzed, setResumeScore } = useContext(CareerContext);
@@ -47,19 +48,10 @@ function ResumeAnalyzer() {
 
     try {
       // STEP 1: Upload resume
-      const uploadResponse = await fetch(
-        "http://127.0.0.1:8000/resume/upload",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
-
-      if (!uploadResponse.ok) {
-        throw new Error("Resume upload failed.");
-      }
-
-      const data = await uploadResponse.json();
+      const data = await apiFetch("/resume/upload", {
+  method: "POST",
+  body: formData,
+});
 
       if (!data.text) {
         throw new Error("No resume text was extracted.");
@@ -68,25 +60,12 @@ function ResumeAnalyzer() {
       setResumeText(data.text);
 
       // STEP 2: Analyze resume
-      const analysisResponse = await fetch(
-        "http://127.0.0.1:8000/resume/analyze",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            text: data.text,
-          }),
-        }
-      );
-
-      if (!analysisResponse.ok) {
-        throw new Error("Resume analysis failed.");
-      }
-
-      const analysis = await analysisResponse.json();
-
+      const analysis = await apiFetch("/resume/analyze", {
+  method: "POST",
+  body: JSON.stringify({
+    text: data.text,
+  }),
+});
       console.log("Resume Analysis:", analysis);
 
       // STEP 3: Save results
